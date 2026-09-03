@@ -25,25 +25,29 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #f6f4f0;
-    --surface: #ffffff;
-    --surface2: #f0ede8;
-    --border: rgba(0,0,0,0.08);
-    --text: #1a1917;
-    --muted: #6b6860;
-    --faint: #9b9890;
+    --bg: #ffffff;
+    --surface: #fafbf9;
+    --surface2: #f1f3f1;
+    --border: rgba(28,46,30,0.10);
+    --text: #171717;
+    --muted: #5a635a;
+    --faint: #8a968a;
+    --accent: #1c2e1e;
+    --accent-text: #ffffff;
     --radius: 16px;
     --radius-sm: 10px;
   }
 
   [data-theme="dark"] {
-    --bg: #0f0e0d;
-    --surface: #1a1917;
-    --surface2: #242220;
+    --bg: #0e120f;
+    --surface: #171d18;
+    --surface2: #1d2420;
     --border: rgba(255,255,255,0.08);
-    --text: #f0ede8;
-    --muted: #9b9890;
-    --faint: #6b6860;
+    --text: #f2f5f1;
+    --muted: #9fb09b;
+    --faint: #66756a;
+    --accent: #a8c9a5;
+    --accent-text: #0e120f;
   }
 
   html { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
@@ -58,8 +62,14 @@
   }
 
   .nav-logo {
+    display: inline-flex; align-items: center; gap: 6px;
     font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em;
     text-decoration: none; color: var(--text);
+  }
+
+  .nav-logo .mark {
+    font-size: 1.1rem; font-weight: 500; color: var(--accent);
+    line-height: 1;
   }
 
   .nav-right {
@@ -161,7 +171,7 @@
 <body>
 
 <nav>
-  <a class="nav-logo" href="/">AEM</a>
+  <a class="nav-logo" href="/">AEM<span class="mark">&#10033;</span></a>
   <div class="nav-right">
     <div class="lang-toggle">
       <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
