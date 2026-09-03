@@ -257,7 +257,7 @@
       height: 100%;
       background: transparent;
     }
-    .video-wrap video { object-position: right bottom; }
+    .video-wrap video { object-position: right; }
     .video-wrap::after {
       content: '';
       position: absolute;
@@ -265,7 +265,7 @@
       background: linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.7) 32%, rgba(255,255,255,0) 62%);
     }
 
-    html[dir="rtl"] .video-wrap video { object-position: left bottom; }
+    html[dir="rtl"] .video-wrap video { object-position: left; }
     html[dir="rtl"] .video-wrap::after {
       background: linear-gradient(270deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.7) 32%, rgba(255,255,255,0) 62%);
     }
@@ -424,7 +424,7 @@
 
 <div class="video-wrap">
   <video id="bg-video" muted playsinline preload="auto">
-    <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260601_110537_3a579fa0-7bbc-4d94-9d25-0e816c7840f5.mp4" type="video/mp4">
+    <source src="/assets/hero-bg.mp4" type="video/mp4">
   </video>
 </div>
 
