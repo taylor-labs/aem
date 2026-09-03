@@ -264,7 +264,14 @@
       inset: 0;
       background: linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.7) 32%, rgba(255,255,255,0) 62%);
     }
+
+    html[dir="rtl"] .video-wrap video { object-position: left bottom; }
+    html[dir="rtl"] .video-wrap::after {
+      background: linear-gradient(270deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.7) 32%, rgba(255,255,255,0) 62%);
+    }
   }
+
+  html[dir="rtl"] .video-wrap video { object-position: left; }
 
   /* ── CONTENT ── */
   .content-layer {
