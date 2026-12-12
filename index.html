@@ -40,17 +40,17 @@
 
 <style>
   /* ── Hero ──────────────────────────────────────────────────────────────
-     The picture sits behind the copy at every screen size; a white fade
-     on the reading side keeps the text legible. */
+     Desktop (1024px+): full-height hero with the picture behind the copy.
+     Phones and tablets: no picture, just the copy. */
   .hero {
     position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     isolation: isolate;
     overflow: hidden;
+  }
+  @media (min-width: 1024px) {
+    .hero { min-height: 100vh; min-height: 100svh; justify-content: center; }
   }
 
   .hero-inner {
@@ -157,15 +157,9 @@
   html[dir="rtl"] .hero-media { --fade-dir: 270deg; }
   html[dir="rtl"] .hero-media img { transform: scaleX(-1); }
 
-  /* Narrower screens: the face sits behind the text, so fade more strongly */
+  /* The picture is for desktop only */
   @media (max-width: 1023px) {
-    .hero-media img { object-position: 80% 50%; }
-    .hero-media::after {
-      background: linear-gradient(var(--fade-dir, 90deg),
-        color-mix(in srgb, var(--fade) 94%, transparent) 0%,
-        color-mix(in srgb, var(--fade) 82%, transparent) 45%,
-        color-mix(in srgb, var(--fade) 35%, transparent) 100%);
-    }
+    .hero-media { display: none; }
   }
 </style>
 </head>
@@ -188,7 +182,7 @@
     </nav>
 
     <div class="header-actions">
-      <button class="icon-btn lang-toggle" type="button" data-lang-toggle>ع</button>
+      <button class="icon-btn lang-toggle" type="button" data-lang-toggle aria-label="التبديل إلى العربية">&#x1F1F8;&#x1F1E6;</button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"></button>
       <a class="btn btn-primary btn-sm" href="https://apps.apple.com/gb/app/aem/id6775062554" target="_blank" rel="noopener" data-i18n="cta.get">Get the app</a>
       <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
@@ -242,7 +236,7 @@
     </div>
 
     <div class="hero-media" aria-hidden="true">
-      <img class="img-light" src="/assets/hero.jpg" width="2400" height="986" alt="" fetchpriority="high" decoding="async">
+      <img class="img-light" src="/assets/hero.jpg" width="2400" height="986" alt="" loading="lazy" decoding="async">
       <img class="img-dark" src="/assets/hero-dark.jpg" width="2400" height="986" alt="" loading="lazy" decoding="async">
     </div>
   </section>

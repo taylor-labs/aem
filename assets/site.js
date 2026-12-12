@@ -20,7 +20,7 @@
       'menu.open': 'Open menu',
       'menu.close': 'Close menu',
       'lang.switch': 'التبديل إلى العربية',
-      'lang.label': 'ع',
+      'lang.label': '\uD83C\uDDF8\uD83C\uDDE6', // Saudi flag: switch to Arabic
       'theme.toggle': 'Toggle dark mode',
       'footer.tagline': 'A personal evaluation tool for the habits, methods and behaviours in your life.',
       'footer.made': 'AEM — Aryam’s Effectiveness Metric',
@@ -37,7 +37,7 @@
       'menu.open': 'فتح القائمة',
       'menu.close': 'إغلاق القائمة',
       'lang.switch': 'Switch to English',
-      'lang.label': 'EN',
+      'lang.label': '\uD83C\uDDEC\uD83C\uDDE7', // British flag: switch to English
       'theme.toggle': 'تبديل الوضع الداكن',
       'footer.tagline': 'أداة تقييم شخصية لعاداتك وأساليبك وسلوكياتك.',
       'footer.made': 'AEM — مقياس فعالية أريام',
