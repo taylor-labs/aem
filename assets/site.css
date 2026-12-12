@@ -4,27 +4,23 @@
    ========================================================================== */
 
 /* ── Tokens ─────────────────────────────────────────────────────────────── */
+/* Monochrome: black, off-black, white and off-white. The only colours on
+   the site are the five score categories. */
 :root {
-  /* Brand */
-  --green-950: #0E1A10;
-  --green-900: #1C2E1E;
-  --green-700: #3A5A3D;
-  --green-100: #E4EBE4;
-
   /* Light theme (default) */
   --bg: #FFFFFF;
-  --surface: #FAFBF9;
-  --surface-2: #F1F3F1;
-  --border: rgba(28, 46, 30, 0.10);
-  --border-strong: rgba(28, 46, 30, 0.18);
-  --text: #121712;
-  --muted: #5A635A;
-  --faint: #8A968A;
-  --accent: var(--green-900);
+  --surface: #F7F7F7;
+  --surface-2: #EFEFEF;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --text: #111111;
+  --muted: #5E5E5E;
+  --faint: #8E8E8E;
+  --accent: #0A0A0A;
   --accent-text: #FFFFFF;
-  --selection: #E4EBE4;
+  --selection: #E4E4E4;
 
-  /* Score categories */
+  /* Score categories — the only colours used */
   --failed: #C0392B;     --failed-bg: #FDF0EF;
   --limited: #C2570C;    --limited-bg: #FEF4EC;
   --moderate: #A87B0A;   --moderate-bg: #FEFAED;
@@ -53,23 +49,22 @@
   --radius: 16px;
   --radius-lg: 20px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(18, 23, 18, 0.06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dark theme keeps the green tint rather than going neutral grey */
 [data-theme="dark"] {
-  --bg: #0C110D;
-  --surface: #131A14;
-  --surface-2: #1A221B;
-  --border: rgba(214, 232, 216, 0.09);
-  --border-strong: rgba(214, 232, 216, 0.16);
-  --text: #ECF1EC;
-  --muted: #A3AEA4;
-  --faint: #6D786E;
-  --accent: #D3E4D4;
-  --accent-text: var(--green-950);
-  --selection: #2A3A2C;
+  --bg: #0A0A0A;
+  --surface: #141414;
+  --surface-2: #1D1D1D;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #F2F2F2;
+  --muted: #A6A6A6;
+  --faint: #6E6E6E;
+  --accent: #F2F2F2;
+  --accent-text: #0A0A0A;
+  --selection: #333333;
 
   --failed-bg: #2A1514;
   --limited-bg: #2A1C0D;
