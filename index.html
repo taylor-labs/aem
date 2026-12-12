@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme-lock="light">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AEM — See if what you're doing actually works</title>
 <meta name="description" content="AEM (Aryam's Effectiveness Metric) is a personal evaluation tool that measures how well any habit, method or behaviour actually works for you. Free on the App Store.">
 <link rel="canonical" href="https://aemevaluation.com/">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AEM">
@@ -122,39 +123,48 @@
     .tap-hint { display: none; }
   }
 
-  /* ── Picture ── */
+  /* ── Picture ── light and dark versions; the page shows the one that
+     matches the theme. --fade is the page colour the picture fades into. */
   .hero-media {
+    --fade: var(--bg);
     position: absolute;
     inset: 0;
     z-index: 0;
-    background: #E7E4EE;   /* matches the picture's backdrop while it loads */
+    background: #E7E4EE;   /* matches the light picture's backdrop while it loads */
   }
+  [data-theme="dark"] .hero-media { background: #0A0A0A; }
   .hero-media img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 100% 50%;
   }
+  .hero-media .img-dark { display: none; }
+  [data-theme="dark"] .hero-media .img-light { display: none; }
+  [data-theme="dark"] .hero-media .img-dark { display: block; }
+
   .hero-media::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.8) 38%, rgba(255,255,255,0) 64%);
+    background: linear-gradient(var(--fade-dir, 90deg),
+      color-mix(in srgb, var(--fade) 96%, transparent) 0%,
+      color-mix(in srgb, var(--fade) 80%, transparent) 38%,
+      transparent 64%);
   }
+  html[dir="rtl"] .hero-media { --fade-dir: 270deg; }
   html[dir="rtl"] .hero-media img { transform: scaleX(-1); }
-  html[dir="rtl"] .hero-media::after {
-    background: linear-gradient(270deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.8) 38%, rgba(255,255,255,0) 64%);
-  }
 
-  /* Narrower screens: show the face in profile on the reading edge's far
-     side and fade more strongly behind the text */
+  /* Narrower screens: the face sits behind the text, so fade more strongly */
   @media (max-width: 1023px) {
     .hero-media img { object-position: 80% 50%; }
     .hero-media::after {
-      background: linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.82) 45%, rgba(255,255,255,0.35) 100%);
-    }
-    html[dir="rtl"] .hero-media::after {
-      background: linear-gradient(270deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.82) 45%, rgba(255,255,255,0.35) 100%);
+      background: linear-gradient(var(--fade-dir, 90deg),
+        color-mix(in srgb, var(--fade) 94%, transparent) 0%,
+        color-mix(in srgb, var(--fade) 82%, transparent) 45%,
+        color-mix(in srgb, var(--fade) 35%, transparent) 100%);
     }
   }
 </style>
@@ -179,6 +189,7 @@
 
     <div class="header-actions">
       <button class="icon-btn lang-toggle" type="button" data-lang-toggle>ع</button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"></button>
       <a class="btn btn-primary btn-sm" href="https://apps.apple.com/gb/app/aem/id6775062554" target="_blank" rel="noopener" data-i18n="cta.get">Get the app</a>
       <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
         <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -231,7 +242,8 @@
     </div>
 
     <div class="hero-media" aria-hidden="true">
-      <img src="/assets/hero.jpg" width="2400" height="986" alt="" fetchpriority="high" decoding="async">
+      <img class="img-light" src="/assets/hero.jpg" width="2400" height="986" alt="" fetchpriority="high" decoding="async">
+      <img class="img-dark" src="/assets/hero-dark.jpg" width="2400" height="986" alt="" loading="lazy" decoding="async">
     </div>
   </section>
 </main>
