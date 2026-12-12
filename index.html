@@ -67,20 +67,18 @@
     .hero .lede, .get-app { max-width: min(520px, 44vw); }
   }
 
-  /* Typewriter: the headline is laid out in full from the start, so lines
-     never re-wrap while it types. Each letter (each word in Arabic, so the
-     letters stay joined) is hidden and then revealed in place. */
-  .tw-unit { opacity: 0; }
-  .tw-unit.on { opacity: 1; }
-  .tw-unit.caret { position: relative; }
-  .tw-unit.caret::after {
-    content: '';
+  /* Typewriter: the headline text stays whole (so Arabic letters stay
+     joined) and is uncovered one letter at a time with a clip mask, in the
+     reading direction. Lines never re-wrap while it types. */
+  .hero-title { position: relative; }
+  .tw-text { display: block; }
+  .tw-caret {
     position: absolute;
-    top: 0.08em;
-    bottom: 0.04em;
-    inset-inline-end: -0.07em;
+    left: 0;
+    top: 0;
     width: 0.055em;
     background: currentColor;
+    pointer-events: none;
     animation: caret 1s step-end infinite;
   }
   @keyframes caret { 50% { opacity: 0; } }
@@ -180,7 +178,7 @@
     </nav>
 
     <div class="header-actions">
-      <button class="icon-btn lang-toggle" type="button" data-lang-toggle aria-label="التبديل إلى العربية">&#x1F1F8;&#x1F1E6;</button>
+      <button class="icon-btn lang-toggle" type="button" data-lang-toggle aria-label="التبديل إلى العربية">AR</button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"></button>
       <a class="btn btn-primary btn-sm" href="https://apps.apple.com/gb/app/aem/id6775062554" target="_blank" rel="noopener" data-i18n="cta.get">Get the app</a>
       <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
@@ -294,36 +292,54 @@
       title.textContent = text;
       if (reduce.matches) return;
 
-      // Letters for English; whole words for Arabic (spaces stay as plain text)
-      var ar = AEM.lang === 'ar';
-      var parts = ar ? text.split(/(\s+)/) : Array.from(text);
-      var delay = ar ? 150 : 38;
-
+      var rtl = document.documentElement.dir === 'rtl';
+      var wrap = document.createElement('span');
+      wrap.className = 'tw-text';
+      var node = document.createTextNode(text);
+      wrap.appendChild(node);
+      var caret = document.createElement('span');
+      caret.className = 'tw-caret';
+      caret.setAttribute('aria-hidden', 'true');
       title.textContent = '';
-      var units = [];
-      parts.forEach(function (part) {
-        if (!part) return;
-        if (ar && /^\s+$/.test(part)) { title.appendChild(document.createTextNode(part)); return; }
-        var span = document.createElement('span');
-        span.className = 'tw-unit';
-        span.textContent = part;
-        title.appendChild(span);
-        units.push(span);
-      });
-      title.setAttribute('aria-label', text);
+      title.append(wrap, caret);
+      wrap.style.clipPath = 'inset(0 0 100% 0)';
+      caret.style.display = 'none';
 
+      var range = document.createRange();
       var i = 0;
+
+      // Uncover every line above the current one in full, and the current
+      // line up to the edge of letter i (right-to-left for Arabic).
+      function show(n) {
+        range.setStart(node, n);
+        range.setEnd(node, n + 1);
+        var r = range.getBoundingClientRect();
+        if (!r.width) return false;            // a space at a line break: skip
+        var box = wrap.getBoundingClientRect();
+        var w = box.width, H = box.height;
+        var top = r.top - box.top, bot = r.bottom - box.top;
+        var x = (rtl ? r.left : r.right) - box.left;
+        var pts = rtl
+          ? [[0,0],[w,0],[w,bot],[x,bot],[x,top],[0,top]]
+          : [[0,0],[w,0],[w,top],[x,top],[x,bot],[0,bot]];
+        wrap.style.clipPath = 'polygon(' + pts.map(function (p) {
+          return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px';
+        }).join(',') + ')';
+        caret.style.display = '';
+        caret.style.height = (bot - top) + 'px';
+        caret.style.transform = 'translate(' + (rtl ? x - caret.offsetWidth : x).toFixed(1) + 'px,' + top.toFixed(1) + 'px)';
+        return true;
+      }
+
       setTimeout(function step() {
         if (id !== run) return;
-        if (i > 0) units[i - 1].classList.remove('caret');
-        units[i].classList.add('on', 'caret');
+        while (i < text.length && !show(i)) i++;
         i++;
-        if (i < units.length) { setTimeout(step, delay); return; }
-        // Leave the caret blinking briefly, then put the plain text back
+        if (i < text.length) { setTimeout(step, 38); return; }
+        // Fully shown: leave the caret blinking briefly, then plain text again
+        wrap.style.clipPath = 'none';
         setTimeout(function () {
-          if (id !== run) return;
-          title.textContent = text;
-          title.removeAttribute('aria-label');
+          if (id === run) title.textContent = text;
         }, 1600);
       }, 400);
     }
