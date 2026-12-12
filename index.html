@@ -114,12 +114,15 @@
   .get-app-sub { font-size: var(--text-sm); color: var(--muted); line-height: 1.5; margin-top: 0.15rem; }
   .get-app .text-link { font-size: var(--text-sm); width: fit-content; }
 
-  /* No point showing a QR code on the phone you would scan it with */
-  @media (max-width: 639px) {
+  /* The QR code is for computers. Phones and tablets (touch screens, in
+     either orientation) get the App Store button on its own. */
+  @media (max-width: 639px), (hover: none) and (pointer: coarse) {
     .qr, .scan-hint { display: none; }
+  }
+  @media (max-width: 639px) {
     .get-app { padding: 1.25rem; }
   }
-  @media (min-width: 640px) {
+  @media (min-width: 640px) and (hover: hover), (min-width: 640px) and (pointer: fine) {
     .tap-hint { display: none; }
   }
 
