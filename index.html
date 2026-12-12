@@ -67,11 +67,13 @@
     .hero .lede, .get-app { max-width: min(520px, 44vw); }
   }
 
-  /* Typewriter: the headline text stays whole (so Arabic letters stay
-     joined) and is uncovered one letter at a time with a clip mask, in the
-     reading direction. Lines never re-wrap while it types. */
+  /* Typewriter: the headline is split at its own line breaks, never inside
+     a word (so Arabic letters stay joined). Each line is uncovered one letter
+     at a time by its own clip mask, in the reading direction. The mask
+     reaches well above and below the line so tall letters, dots and tails
+     are never cut, and lines can't show bits of each other. */
   .hero-title { position: relative; }
-  .tw-text { display: block; }
+  .tw-line { display: block; white-space: nowrap; }
   .tw-caret {
     position: absolute;
     left: 0;
@@ -286,60 +288,90 @@
     var reduce = matchMedia('(prefers-reduced-motion: reduce)');
     var run = 0;
 
+    function charBox(node, i) {
+      var r = document.createRange();
+      r.setStart(node, i);
+      r.setEnd(node, i + 1);
+      return r.getBoundingClientRect();
+    }
+
     function type() {
       var id = ++run;
       var text = AEM.t('hero.title');
       title.textContent = text;
       if (reduce.matches) return;
-
       var rtl = document.documentElement.dir === 'rtl';
-      var wrap = document.createElement('span');
-      wrap.className = 'tw-text';
-      var node = document.createTextNode(text);
-      wrap.appendChild(node);
+
+      // 1. Find where the browser breaks the lines
+      var node = title.firstChild, lines = [], cur = null, lastTop = null;
+      for (var i = 0; i < text.length; i++) {
+        var r = charBox(node, i);
+        if (!r.width) { if (cur) cur.text += text[i]; continue; }
+        if (lastTop === null || r.top - lastTop > r.height * 0.5) {
+          cur = { text: '' };
+          lines.push(cur);
+          lastTop = r.top;
+        }
+        cur.text += text[i];
+      }
+
+      // 2. Rebuild the headline as one block per line, all hidden
       var caret = document.createElement('span');
       caret.className = 'tw-caret';
       caret.setAttribute('aria-hidden', 'true');
-      title.textContent = '';
-      title.append(wrap, caret);
-      wrap.style.clipPath = 'inset(0 0 100% 0)';
       caret.style.display = 'none';
+      title.textContent = '';
+      title.setAttribute('aria-label', text);
+      lines.forEach(function (line) {
+        line.el = document.createElement('span');
+        line.el.className = 'tw-line';
+        line.el.setAttribute('aria-hidden', 'true');
+        line.el.textContent = line.text.replace(/\s+$/, '');
+        line.el.style.clipPath = 'inset(0 100% 0 0)';
+        title.appendChild(line.el);
+      });
+      title.appendChild(caret);
 
-      var range = document.createRange();
-      var i = 0;
+      // 3. The steps: one per visible letter, line by line
+      var steps = [];
+      lines.forEach(function (line) {
+        var n = line.el.firstChild;
+        if (!n) return;
+        for (var j = 0; j < n.length; j++) steps.push({ line: line, node: n, i: j });
+      });
 
-      // Uncover every line above the current one in full, and the current
-      // line up to the edge of letter i (right-to-left for Arabic).
-      function show(n) {
-        range.setStart(node, n);
-        range.setEnd(node, n + 1);
-        var r = range.getBoundingClientRect();
-        if (!r.width) return false;            // a space at a line break: skip
-        var box = wrap.getBoundingClientRect();
-        var w = box.width, H = box.height;
-        var top = r.top - box.top, bot = r.bottom - box.top;
+      var k = 0, shown = null;
+      function show(st) {
+        var r = charBox(st.node, st.i);
+        if (!r.width) return false;            // a mark with no width: no step
+        var el = st.line.el, box = el.getBoundingClientRect();
+        var w = box.width;
         var x = (rtl ? r.left : r.right) - box.left;
-        var pts = rtl
-          ? [[0,0],[w,0],[w,bot],[x,bot],[x,top],[0,top]]
-          : [[0,0],[w,0],[w,top],[x,top],[x,bot],[0,bot]];
-        wrap.style.clipPath = 'polygon(' + pts.map(function (p) {
-          return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px';
-        }).join(',') + ')';
+        if (shown && shown !== el) shown.style.clipPath = 'none';
+        shown = el;
+        el.style.clipPath = rtl
+          ? 'inset(-0.5em -0.3em -0.5em ' + x.toFixed(1) + 'px)'
+          : 'inset(-0.5em ' + (w - x).toFixed(1) + 'px -0.5em -0.3em)';
+        var t = title.getBoundingClientRect();
         caret.style.display = '';
-        caret.style.height = (bot - top) + 'px';
-        caret.style.transform = 'translate(' + (rtl ? x - caret.offsetWidth : x).toFixed(1) + 'px,' + top.toFixed(1) + 'px)';
+        caret.style.height = (box.height * 0.8) + 'px';
+        caret.style.transform = 'translate(' +
+          (box.left - t.left + x - (rtl ? caret.offsetWidth : 0)).toFixed(1) + 'px,' +
+          (box.top - t.top + box.height * 0.12).toFixed(1) + 'px)';
         return true;
       }
 
       setTimeout(function step() {
         if (id !== run) return;
-        while (i < text.length && !show(i)) i++;
-        i++;
-        if (i < text.length) { setTimeout(step, 38); return; }
+        while (k < steps.length && !show(steps[k])) k++;
+        k++;
+        if (k < steps.length) { setTimeout(step, 38); return; }
+        if (shown) shown.style.clipPath = 'none';
         // Fully shown: leave the caret blinking briefly, then plain text again
-        wrap.style.clipPath = 'none';
         setTimeout(function () {
-          if (id === run) title.textContent = text;
+          if (id !== run) return;
+          title.textContent = text;
+          title.removeAttribute('aria-label');
         }, 1600);
       }, 400);
     }
