@@ -39,25 +39,29 @@
 
 <style>
   /* ── Hero ──────────────────────────────────────────────────────────────
-     Phones and tablets: copy first, then the video in its own frame.
-     Desktop (1024px+): the video fills the hero behind the copy. */
+     The picture sits behind the copy at every screen size; a white fade
+     on the reading side keeps the text legible. */
   .hero {
     position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     isolation: isolate;
+    overflow: hidden;
   }
 
   .hero-inner {
     position: relative;
     z-index: 2;
     padding-top: calc(var(--header-h) + clamp(1.5rem, 4vw, 3rem));
-    padding-bottom: 2rem;
+    padding-bottom: clamp(2rem, 5vw, 4rem);
   }
 
   .hero-title { max-width: 11.5em; margin-bottom: 1.25rem; }
   @media (min-width: 1024px) {
-    /* keep the copy clear of the face in the video */
+    /* keep the copy clear of the face in the picture */
     .hero-title { max-width: min(11.5em, 50vw); }
     .hero .lede, .get-app { max-width: min(520px, 44vw); }
   }
@@ -118,58 +122,39 @@
     .tap-hint { display: none; }
   }
 
-  /* ── Video ── */
+  /* ── Picture ── */
   .hero-media {
-    position: relative;
-    z-index: 1;
-    flex-shrink: 0;            /* the old page let this collapse to 0px on phones */
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    max-height: 80svh;
-    overflow: hidden;
-    background: #F3F2F8;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #E7E4EE;   /* matches the picture's backdrop while it loads */
   }
-  .hero-media video {
+  .hero-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 100% 50%;
   }
-  /* Soft blend from the white page into the video */
-  .hero-media::before {
+  .hero-media::after {
     content: '';
     position: absolute;
-    inset: 0 0 auto 0;
-    height: 18%;
-    z-index: 1;
-    background: linear-gradient(var(--bg), transparent);
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.8) 38%, rgba(255,255,255,0) 64%);
+  }
+  html[dir="rtl"] .hero-media img { transform: scaleX(-1); }
+  html[dir="rtl"] .hero-media::after {
+    background: linear-gradient(270deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.8) 38%, rgba(255,255,255,0) 64%);
   }
 
-  html[dir="rtl"] .hero-media video { transform: scaleX(-1); }
-
-  @media (min-width: 640px) and (max-width: 1023px) {
-    .hero-media { aspect-ratio: 16 / 10; }
-  }
-
-  @media (min-width: 1024px) {
-    .hero { min-height: 100vh; min-height: 100svh; justify-content: center; }
-    .hero-inner { padding-bottom: 4rem; }
-    .hero-media {
-      position: absolute;
-      inset: 0;
-      aspect-ratio: auto;
-      max-height: none;
-      background: transparent;
-    }
-    .hero-media::before { display: none; }
+  /* Narrower screens: show the face in profile on the reading edge's far
+     side and fade more strongly behind the text */
+  @media (max-width: 1023px) {
+    .hero-media img { object-position: 80% 50%; }
     .hero-media::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.8) 38%, rgba(255,255,255,0) 64%);
+      background: linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.82) 45%, rgba(255,255,255,0.35) 100%);
     }
     html[dir="rtl"] .hero-media::after {
-      background: linear-gradient(270deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.8) 38%, rgba(255,255,255,0) 64%);
+      background: linear-gradient(270deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.82) 45%, rgba(255,255,255,0.35) 100%);
     }
   }
 </style>
@@ -246,9 +231,7 @@
     </div>
 
     <div class="hero-media" aria-hidden="true">
-      <video id="hero-video" muted playsinline preload="metadata" poster="/assets/hero-poster.jpg">
-        <source src="/assets/hero-bg.mp4" type="video/mp4">
-      </video>
+      <img src="/assets/hero.jpg" width="2400" height="986" alt="" fetchpriority="high" decoding="async">
     </div>
   </section>
 </main>
@@ -335,40 +318,6 @@
     AEM.onLangChange(type);
   })();
 
-  /* ── Hero video: plays on phones and tablets; follows the mouse on desktop ── */
-  (function () {
-    var video = document.getElementById('hero-video');
-    var desktop = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
-    var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    var prevX = null;
-
-    function applyMode() {
-      if (reduce.matches) { video.pause(); return; }
-      if (desktop.matches) {
-        video.loop = false;
-        video.pause();
-      } else {
-        video.loop = true;
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-    }
-
-    window.addEventListener('mousemove', function (e) {
-      if (!desktop.matches || reduce.matches || !video.duration) return;
-      if (prevX === null) { prevX = e.clientX; return; }
-      var delta = e.clientX - prevX;
-      prevX = e.clientX;
-      if (document.documentElement.dir === 'rtl') delta = -delta;
-      var target = video.currentTime + (delta / window.innerWidth) * 0.8 * video.duration;
-      video.currentTime = Math.min(Math.max(target, 0), video.duration);
-    }, { passive: true });
-
-    desktop.addEventListener('change', applyMode);
-    reduce.addEventListener('change', applyMode);
-    video.addEventListener('loadedmetadata', applyMode);
-    applyMode();
-  })();
 </script>
 </body>
 </html>
