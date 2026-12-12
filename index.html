@@ -114,16 +114,11 @@
   .get-app-sub { font-size: var(--text-sm); color: var(--muted); line-height: 1.5; margin-top: 0.15rem; }
   .get-app .text-link { font-size: var(--text-sm); width: fit-content; }
 
-  /* The QR code is for computers. Phones and tablets (touch screens, in
-     either orientation) get the App Store button on its own. */
-  @media (max-width: 639px), (hover: none) and (pointer: coarse) {
-    .qr, .scan-hint { display: none; }
-  }
+  /* The QR code shows on every device. On phones it sits above the text. */
+  .tap-hint { display: none; }
   @media (max-width: 639px) {
-    .get-app { padding: 1.25rem; }
-  }
-  @media (min-width: 640px) and (hover: hover), (min-width: 640px) and (pointer: fine) {
-    .tap-hint { display: none; }
+    .get-app { flex-direction: column; align-items: flex-start; padding: 1.25rem; gap: 1rem; }
+    .qr { width: 112px; height: 112px; }
   }
 
   /* ── Picture ── light and dark versions; the page shows the one that
