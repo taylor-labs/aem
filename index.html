@@ -67,19 +67,19 @@
     .hero .lede, .get-app { max-width: min(520px, 44vw); }
   }
 
-  /* Typewriter: the full headline is always in the page (for search engines
-     and screen readers); while typing it is transparent and holds the space,
-     and the typed copy is drawn on top of it. */
-  .tw { position: relative; display: block; }
-  .tw-typed { position: absolute; inset: 0; display: none; }
-  .hero-title.is-typing .tw-full { color: transparent; }
-  .hero-title.is-typing .tw-typed { display: block; }
-  .tw-caret {
-    display: inline-block;
-    width: 0.06em;
-    height: 0.9em;
-    margin-inline-start: 0.04em;
-    vertical-align: -0.08em;
+  /* Typewriter: the headline is laid out in full from the start, so lines
+     never re-wrap while it types. Each letter (each word in Arabic, so the
+     letters stay joined) is hidden and then revealed in place. */
+  .tw-unit { opacity: 0; }
+  .tw-unit.on { opacity: 1; }
+  .tw-unit.caret { position: relative; }
+  .tw-unit.caret::after {
+    content: '';
+    position: absolute;
+    top: 0.08em;
+    bottom: 0.04em;
+    inset-inline-end: -0.07em;
+    width: 0.055em;
     background: currentColor;
     animation: caret 1s step-end infinite;
   }
@@ -204,12 +204,7 @@
   <section class="hero">
     <div class="hero-inner container">
       <div class="hero-copy">
-        <h1 class="display hero-title reveal" id="headline">
-          <span class="tw">
-            <span class="tw-full" data-i18n="hero.title">See if what you're doing actually works.</span>
-            <span class="tw-typed" aria-hidden="true"></span>
-          </span>
-        </h1>
+        <h1 class="display hero-title" id="headline" data-i18n="hero.title">See if what you're doing actually works.</h1>
 
         <p class="lede reveal reveal-1" data-i18n="hero.lede">A personal evaluation tool that measures how well any habit, method or behaviour actually works — for you, based on your own experience.</p>
 
@@ -292,34 +287,49 @@
   /* ── Typewriter headline (skipped when the visitor prefers less motion) ── */
   (function () {
     var title = document.getElementById('headline');
-    var full = title.querySelector('.tw-full');
-    var typed = title.querySelector('.tw-typed');
     var reduce = matchMedia('(prefers-reduced-motion: reduce)');
     var run = 0;
 
     function type() {
       var id = ++run;
-      var text = full.textContent;
-      if (reduce.matches) { title.classList.remove('is-typing'); return; }
+      var text = AEM.t('hero.title');
+      title.textContent = text;
+      if (reduce.matches) return;
+
+      // Letters for English; whole words for Arabic (spaces stay as plain text)
+      var ar = AEM.lang === 'ar';
+      var parts = ar ? text.split(/(\s+)/) : Array.from(text);
+      var delay = ar ? 150 : 38;
+
+      title.textContent = '';
+      var units = [];
+      parts.forEach(function (part) {
+        if (!part) return;
+        if (ar && /^\s+$/.test(part)) { title.appendChild(document.createTextNode(part)); return; }
+        var span = document.createElement('span');
+        span.className = 'tw-unit';
+        span.textContent = part;
+        title.appendChild(span);
+        units.push(span);
+      });
+      title.setAttribute('aria-label', text);
 
       var i = 0;
-      typed.textContent = '';
-      title.classList.add('is-typing');
-
       setTimeout(function step() {
         if (id !== run) return;
+        if (i > 0) units[i - 1].classList.remove('caret');
+        units[i].classList.add('on', 'caret');
         i++;
-        typed.innerHTML = '';
-        typed.appendChild(document.createTextNode(text.slice(0, i)));
-        var caret = document.createElement('span');
-        caret.className = 'tw-caret';
-        typed.appendChild(caret);
-        if (i < text.length) setTimeout(step, 36);
-        else setTimeout(function () { if (id === run) title.classList.remove('is-typing'); }, 1400);
-      }, 450);
+        if (i < units.length) { setTimeout(step, delay); return; }
+        // Leave the caret blinking briefly, then put the plain text back
+        setTimeout(function () {
+          if (id !== run) return;
+          title.textContent = text;
+          title.removeAttribute('aria-label');
+        }, 1600);
+      }, 400);
     }
 
-    // Wait for site.js to put the right language in first
     document.addEventListener('DOMContentLoaded', type);
     AEM.onLangChange(type);
   })();
