@@ -29,7 +29,7 @@
 
   /* Type */
   --font-latin: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-arabic: 'Tajawal', -apple-system, system-ui, sans-serif;
+  --font-arabic: 'Cairo', -apple-system, system-ui, sans-serif;
   --font: var(--font-latin);
 
   --text-xs: 0.75rem;
